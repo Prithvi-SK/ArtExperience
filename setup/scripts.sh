@@ -14,3 +14,9 @@ npm install
 uv init --app --name identity-service
 uv add "fastapi[standard]" pydantic-settings httpx
 uv add --dev pytest ruff
+cd services/identity
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# Run docker compose
+docker compose -f infrastructure/docker-compose.yml up
+docker compose -f infrastructure/docker-compose.yml down

@@ -20,5 +20,107 @@ A mobile-first web platform that lets artists share artworks and their intended 
 - Redis + RQ for selected background work; PostgreSQL remains the source of truth.
 - Cloudflare Pages for frontend and Google Cloud Run/Cloud SQL/Cloud Storage as the proposed cost-conscious hosting direction. Validate live pricing before deployment.
 
+## Prerequisites
+
+Install before local development (Phase 0):
+
+| Tool | Purpose |
+|------|---------|
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | PostgreSQL and Redis via Compose |
+| [Git](https://git-scm.com/) | Version control |
+| [Node.js](https://nodejs.org/) LTS (or current) + **npm** | Frontend (Vite / React) |
+| [uv](https://docs.astral.sh/uv/) | Python deps for backend services |
+| **Python 3.12+** | FastAPI services (Identity service targets 3.13) |
+
+Optional: DBeaver (Postgres), Postman (API checks), [GitHub CLI](https://cli.github.com/) (`gh`).
+
+## Local development
+
+All commands assume the repository root unless a step says otherwise.
+
+### 1. Environment files
+
+Copy examples and adjust **only on your machine**. Never commit real `.env` files.
+
+```bash
+cp infrastructure/.env.example infrastructure/.env
+cp services/identity/.env.example services/identity/.env
+```
+
+Defaults match `infrastructure/docker-compose.yml` and local Identity service settings.
+
+### 2. Start PostgreSQL and Redis
+
+```bash
+docker compose -f infrastructure/docker-compose.yml up -d
+docker compose -f infrastructure/docker-compose.yml ps
+```
+
+Both services should report **healthy**. To stop:
+
+```bash
+docker compose -f infrastructure/docker-compose.yml down
+```
+
+### 3. Identity service (FastAPI)
+
+Phase 0 includes one placeholder service with `/health` and `/ready`.
+
+```bash
+cd services/identity
+uv sync --group dev
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Verify:
+
+- http://localhost:8000/health
+- http://localhost:8000/ready
+- http://localhost:8000/docs
+
+### 4. Frontend (Vite)
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite (typically http://localhost:5173).
+
+### 5. Quality checks
+
+Run the same checks as [CI](.github/workflows/ci.yml):
+
+**Identity service** (`services/identity`):
+
+```bash
+uv sync --group dev
+uv run ruff check app tests
+uv run ruff format --check app tests
+uv run pytest -v
+```
+
+**Frontend** (`frontend`):
+
+```bash
+npm ci
+npm run lint
+npm run build
+```
+
+## Repository layout (Phase 0)
+
+```text
+frontend/              React + TypeScript + Vite
+services/identity/     FastAPI placeholder (health endpoints)
+infrastructure/        docker-compose.yml for local Postgres + Redis
+docs/                  Product and architecture documentation
+.github/workflows/     CI
+```
+
 ## Documents
+
 Read `CLAUDE.md` first, then all documents under `docs/`.
