@@ -65,6 +65,8 @@ docker compose -f infrastructure/docker-compose.yml down
 ### 3. Identity service (FastAPI)
 
 Phase 0 includes one placeholder service with `/health` and `/ready`.
+`/ready` pings PostgreSQL and Redis, so start Compose first (step 2); it
+returns `503` while either is down.
 
 ```bash
 cd services/identity
@@ -108,6 +110,9 @@ uv run pytest -v
 ```bash
 npm ci
 npm run lint
+npm run format:check
+npm run typecheck
+npm test
 npm run build
 ```
 
@@ -116,6 +121,8 @@ npm run build
 ```text
 frontend/              React + TypeScript + Vite
 services/identity/     FastAPI placeholder (health endpoints)
+workers/               placeholder (background workers, Phase 5)
+shared/                placeholder (stable shared contracts, later)
 infrastructure/        docker-compose.yml for local Postgres + Redis
 docs/                  Product and architecture documentation
 .github/workflows/     CI
